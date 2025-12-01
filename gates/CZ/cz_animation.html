@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CZ Gate (Controlled-Z) - 3D Interactive Animation</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #4a90d9;
+            margin-bottom: 30px;
+        }
+        h1 { font-size: 2.5em; color: #4a90d9; margin-bottom: 10px; }
+        .subtitle { font-size: 1.2em; color: #8892b0; }
+        .main-content { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .animation-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(74, 144, 217, 0.3);
+        }
+        .circuit-display {
+            background: #0a0a1a;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2em;
+        }
+        .truth-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .truth-table th, .truth-table td {
+            border: 1px solid #4a90d9;
+            padding: 12px;
+            text-align: center;
+        }
+        .truth-table th {
+            background: rgba(74, 144, 217, 0.3);
+        }
+        .truth-table tr:hover {
+            background: rgba(74, 144, 217, 0.1);
+        }
+        .highlight { background: rgba(0, 255, 136, 0.2) !important; }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #4a90d9, #357abd);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(74, 144, 217, 0.4);
+        }
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: #4a90d9;
+            border: 2px solid #4a90d9;
+        }
+        .info-section { display: flex; flex-direction: column; gap: 20px; }
+        .info-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border-left: 4px solid #4a90d9;
+        }
+        .info-card h3 { color: #4a90d9; margin-bottom: 10px; font-size: 1.3em; }
+        .info-card p { color: #b8c5d6; line-height: 1.6; }
+        .info-card ul { margin-left: 20px; color: #b8c5d6; line-height: 1.8; }
+        .matrix-display {
+            background: #0a0a1a;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        .state-display {
+            font-size: 1.5em;
+            text-align: center;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .state-display .before { color: #00ff88; }
+        .state-display .arrow { color: #4a90d9; margin: 0 15px; }
+        .state-display .after { color: #ff6b6b; }
+        @media (max-width: 900px) { .main-content { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>CZ Gate (Controlled-Z)</h1>
+            <p class="subtitle">Symmetric Two-Qubit Entangling Gate</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="animation-section">
+                <div class="circuit-display">
+                    <pre>q0: ───●───
+       │
+q1: ───●───</pre>
+                </div>
+                
+                <div class="state-display">
+                    <span class="before" id="before-state">|00&#10217;</span>
+                    <span class="arrow">&#8594; CZ &#8594;</span>
+                    <span class="after" id="after-state">|00&#10217;</span>
+                </div>
+                
+                <h3 style="margin: 20px 0 10px; color: #4a90d9;">Truth Table</h3>
+                <table class="truth-table">
+        <tr><th>Input</th><th>q0</th><th>q1</th><th>Output</th></tr>
+        <tr id="row0" onclick="setState(0,0)"><td>|00&#10217;</td><td>0</td><td>0</td><td>|00&#10217;</td></tr>
+        <tr id="row1" onclick="setState(0,1)"><td>|01&#10217;</td><td>0</td><td>1</td><td>|01&#10217;</td></tr>
+        <tr id="row2" onclick="setState(1,0)"><td>|10&#10217;</td><td>1</td><td>0</td><td>|10&#10217;</td></tr>
+        <tr id="row3" onclick="setState(1,1)"><td>|11&#10217;</td><td>1</td><td>1</td><td>-|11&#10217;</td></tr>
+    </table>
+                
+                <div class="controls">
+                    <button class="btn-secondary" onclick="setState(0,0)">|00&#10217;</button>
+                    <button class="btn-secondary" onclick="setState(0,1)">|01&#10217;</button>
+                    <button class="btn-secondary" onclick="setState(1,0)">|10&#10217;</button>
+                    <button class="btn-secondary" onclick="setState(1,1)">|11&#10217;</button>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <div class="info-card">
+                    <h3>WHAT is the CZ Gate?</h3>
+                    <p>The CZ (Controlled-Z) gate applies a Z gate to the target qubit when the control is |1&#10217;. Unlike CNOT, CZ is symmetric - it does not matter which qubit is control or target!</p>
+                    <div class="matrix-display">
+                        CZ = [ 1 &nbsp;0 &nbsp;0 &nbsp;&nbsp;0 ]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ 0 &nbsp;1 &nbsp;0 &nbsp;&nbsp;0 ]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ 0 &nbsp;0 &nbsp;1 &nbsp;&nbsp;0 ]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ 0 &nbsp;0 &nbsp;0 &nbsp;-1 ]
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <h3>WHY use the CZ Gate?</h3>
+                    <p>CZ is essential for:</p><ul><li>Symmetric entangling operations</li><li>Graph state preparation</li><li>Measurement-based quantum computing</li><li>Native gate on many hardware</li></ul>
+                </div>
+                
+                <div class="info-card">
+                    <h3>WHEN to use the CZ Gate?</h3>
+                    <p>Use CZ when you need to:</p><ul><li>Apply symmetric controlled phase</li><li>Create graph states</li><li>Implement on hardware natively</li><li>Build symmetric circuits</li></ul>
+                </div>
+                
+                <div class="info-card">
+                    <h3>WHERE is CZ Gate used?</h3>
+                    <p>Common applications:</p><ul><li>Graph state quantum computing</li><li>Surface codes</li><li>Variational algorithms</li><li>Native superconducting gates</li></ul>
+                </div>
+                
+                <div class="info-card">
+                    <h3>HOW does CZ Gate work?</h3>
+                    <p>CZ adds phase only to |11&#10217;:</p><div class="formula">CZ|00&#10217; = |00&#10217;<br>CZ|01&#10217; = |01&#10217;<br>CZ|10&#10217; = |10&#10217;<br>CZ|11&#10217; = -|11&#10217;</div><p>CZ = (I&#8855;H) CNOT (I&#8855;H)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        
+        function setState(a, b) {
+            document.querySelectorAll('.truth-table tr').forEach(r => r.classList.remove('highlight'));
+            document.getElementById('row' + (a*2 + b)).classList.add('highlight');
+            document.getElementById('before-state').textContent = '|' + a + b + '\u27E9';
+            var output = (a === 1 && b === 1) ? '-|11\u27E9' : '|' + a + b + '\u27E9';
+            document.getElementById('after-state').textContent = output;
+        }
+        setState(0, 0);
+    
+    </script>
+</body>
+</html>

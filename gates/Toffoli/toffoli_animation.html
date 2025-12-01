@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toffoli Gate (CCX) - 3D Interactive Animation</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #4a90d9;
+            margin-bottom: 30px;
+        }
+        h1 { font-size: 2.5em; color: #4a90d9; margin-bottom: 10px; }
+        .subtitle { font-size: 1.2em; color: #8892b0; }
+        .main-content { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .animation-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(74, 144, 217, 0.3);
+        }
+        .circuit-display {
+            background: #0a0a1a;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2em;
+        }
+        .truth-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .truth-table th, .truth-table td {
+            border: 1px solid #4a90d9;
+            padding: 12px;
+            text-align: center;
+        }
+        .truth-table th {
+            background: rgba(74, 144, 217, 0.3);
+        }
+        .truth-table tr:hover {
+            background: rgba(74, 144, 217, 0.1);
+        }
+        .highlight { background: rgba(0, 255, 136, 0.2) !important; }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #4a90d9, #357abd);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(74, 144, 217, 0.4);
+        }
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: #4a90d9;
+            border: 2px solid #4a90d9;
+        }
+        .info-section { display: flex; flex-direction: column; gap: 20px; }
+        .info-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border-left: 4px solid #4a90d9;
+        }
+        .info-card h3 { color: #4a90d9; margin-bottom: 10px; font-size: 1.3em; }
+        .info-card p { color: #b8c5d6; line-height: 1.6; }
+        .info-card ul { margin-left: 20px; color: #b8c5d6; line-height: 1.8; }
+        .matrix-display {
+            background: #0a0a1a;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        .state-display {
+            font-size: 1.5em;
+            text-align: center;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .state-display .before { color: #00ff88; }
+        .state-display .arrow { color: #4a90d9; margin: 0 15px; }
+        .state-display .after { color: #ff6b6b; }
+        @media (max-width: 900px) { .main-content { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Toffoli Gate (CCX)</h1>
+            <p class="subtitle">Three-Qubit Controlled-Controlled-NOT - Universal for Classical Computing</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="animation-section">
+                <div class="circuit-display">
+                    <pre>q0 (control): ───●───
+                 │
+q1 (control): ───●───
+                 │
+q2 (target):  ───⊕───</pre>
+                </div>
+                
+                <div class="state-display">
+                    <span class="before" id="before-state">|00&#10217;</span>
+                    <span class="arrow">&#8594; Toffoli &#8594;</span>
+                    <span class="after" id="after-state">|00&#10217;</span>
+                </div>
+                
+                <h3 style="margin: 20px 0 10px; color: #4a90d9;">Truth Table</h3>
+                <table class="truth-table">
+        <tr><th>Input</th><th>c1</th><th>c2</th><th>t</th><th>Output</th></tr>
+        <tr id="row0" onclick="setState(0,0,0)"><td>|000&#10217;</td><td>0</td><td>0</td><td>0</td><td>|000&#10217;</td></tr>
+        <tr id="row1" onclick="setState(0,0,1)"><td>|001&#10217;</td><td>0</td><td>0</td><td>1</td><td>|001&#10217;</td></tr>
+        <tr id="row2" onclick="setState(0,1,0)"><td>|010&#10217;</td><td>0</td><td>1</td><td>0</td><td>|010&#10217;</td></tr>
+        <tr id="row3" onclick="setState(0,1,1)"><td>|011&#10217;</td><td>0</td><td>1</td><td>1</td><td>|011&#10217;</td></tr>
+        <tr id="row4" onclick="setState(1,0,0)"><td>|100&#10217;</td><td>1</td><td>0</td><td>0</td><td>|100&#10217;</td></tr>
+        <tr id="row5" onclick="setState(1,0,1)"><td>|101&#10217;</td><td>1</td><td>0</td><td>1</td><td>|101&#10217;</td></tr>
+        <tr id="row6" onclick="setState(1,1,0)"><td>|110&#10217;</td><td>1</td><td>1</td><td>0</td><td>|111&#10217;</td></tr>
+        <tr id="row7" onclick="setState(1,1,1)"><td>|111&#10217;</td><td>1</td><td>1</td><td>1</td><td>|110&#10217;</td></tr>
+    </table>
+                
+                <div class="controls">
+                    <button class="btn-secondary" onclick="setState(0,0,0)">|000&#10217;</button>
+                    <button class="btn-secondary" onclick="setState(1,1,0)">|110&#10217;</button>
+                    <button class="btn-secondary" onclick="setState(1,1,1)">|111&#10217;</button>
+                    <button class="btn-primary" onclick="showAND()">Show AND</button>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <div class="info-card">
+                    <h3>WHAT is the Toffoli Gate?</h3>
+                    <p>The Toffoli gate (CCX) flips the target qubit only when BOTH control qubits are |1&#10217;. It is universal for classical reversible computation and can implement any Boolean function.</p>
+                    <div class="matrix-display">
+                        8x8 matrix with 1s on diagonal except swapped |110&#10217; &#8596; |111&#10217;
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <h3>WHY use the Toffoli Gate?</h3>
+                    <p>Toffoli is essential for:</p><ul><li>Universal classical computation</li><li>Implementing AND gate</li><li>Quantum arithmetic</li><li>Reversible computing</li></ul>
+                </div>
+                
+                <div class="info-card">
+                    <h3>WHEN to use the Toffoli Gate?</h3>
+                    <p>Use Toffoli when you need to:</p><ul><li>Implement AND operation</li><li>Build quantum arithmetic</li><li>Create reversible logic</li><li>Multi-controlled operations</li></ul>
+                </div>
+                
+                <div class="info-card">
+                    <h3>WHERE is Toffoli Gate used?</h3>
+                    <p>Common applications:</p><ul><li>Quantum arithmetic circuits</li><li>Grover's oracle</li><li>Reversible computing</li><li>Quantum error correction</li></ul>
+                </div>
+                
+                <div class="info-card">
+                    <h3>HOW does Toffoli Gate work?</h3>
+                    <p>Toffoli implements AND:</p><div class="formula">CCX|110&#10217; = |111&#10217;<br>CCX|111&#10217; = |110&#10217;<br>With target=|0&#10217;: implements AND<br>With target=|1&#10217;: implements NAND</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        
+        function setState(c1, c2, t) {
+            document.querySelectorAll('.truth-table tr').forEach(r => r.classList.remove('highlight'));
+            document.getElementById('row' + (c1*4 + c2*2 + t)).classList.add('highlight');
+            document.getElementById('before-state').textContent = '|' + c1 + c2 + t + '\u27E9';
+            var newT = (c1 === 1 && c2 === 1) ? (1-t) : t;
+            document.getElementById('after-state').textContent = '|' + c1 + c2 + newT + '\u27E9';
+        }
+        function showAND() {
+            document.querySelectorAll('.truth-table tr').forEach(r => r.classList.remove('highlight'));
+            document.getElementById('before-state').textContent = '|c1,c2,0\u27E9';
+            document.getElementById('after-state').textContent = '|c1,c2,c1 AND c2\u27E9';
+        }
+        setState(0, 0, 0);
+    
+    </script>
+</body>
+</html>

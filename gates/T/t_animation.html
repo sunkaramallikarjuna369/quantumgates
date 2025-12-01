@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>T Gate (&#960;/8 Gate) - 3D Interactive Animation</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #4a90d9;
+            margin-bottom: 30px;
+        }
+        h1 { font-size: 2.5em; color: #4a90d9; margin-bottom: 10px; }
+        .subtitle { font-size: 1.2em; color: #8892b0; }
+        .main-content { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .animation-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(74, 144, 217, 0.3);
+        }
+        #canvas-container {
+            width: 100%;
+            height: 500px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #0a0a1a;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #4a90d9, #357abd);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(74, 144, 217, 0.4);
+        }
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: #4a90d9;
+            border: 2px solid #4a90d9;
+        }
+        .btn-secondary:hover { background: rgba(74, 144, 217, 0.2); }
+        .info-section { display: flex; flex-direction: column; gap: 20px; }
+        .info-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border-left: 4px solid #4a90d9;
+        }
+        .info-card h3 { color: #4a90d9; margin-bottom: 10px; font-size: 1.3em; }
+        .info-card p { color: #b8c5d6; line-height: 1.6; }
+        .info-card ul { margin-left: 20px; color: #b8c5d6; line-height: 1.8; }
+        .matrix-display {
+            background: #0a0a1a;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            margin: 10px 0;
+        }
+        .state-info {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+        }
+        .state-box { text-align: center; }
+        .state-box .label { color: #8892b0; font-size: 0.9em; }
+        .state-box .value { font-size: 1.2em; font-weight: bold; margin-top: 5px; }
+        .initial { color: #00ff88; }
+        .final { color: #ff6b6b; }
+        .formula {
+            background: rgba(74, 144, 217, 0.1);
+            padding: 10px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+        }
+        @media (max-width: 900px) { .main-content { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>T Gate (&#960;/8 Gate)</h1>
+            <p class="subtitle">Square Root of S - Essential for Universal Quantum Computing</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="animation-section">
+                <div id="canvas-container"></div>
+                <div class="controls">
+                    <button class="btn-primary" onclick="animateGate()">Apply T Gate</button>
+                    <button class="btn-secondary" onclick="resetState()">Reset</button>
+                    <button class="btn-secondary" onclick="toggleAutoRotate()">Toggle Rotation</button>
+                </div>
+                <div class="state-info">
+                    <div class="state-box">
+                        <div class="label">Initial State</div>
+                        <div class="value initial" id="initial-state">|0&#10217;</div>
+                    </div>
+                    <div class="state-box">
+                        <div class="label">Final State</div>
+                        <div class="value final" id="final-state">-</div>
+                    </div>
+                </div>
+                <div class="controls" style="margin-top: 10px;">
+                    
+                    <button class="btn-secondary" onclick="setInitialState(0)">|0&#10217;</button>
+                    <button class="btn-secondary" onclick="setInitialState(1)">|1&#10217;</button>
+                    <button class="btn-secondary" onclick="setInitialState(2)">|+&#10217;</button>
+                    <button class="btn-secondary" onclick="setInitialState(3)">|-&#10217;</button>
+                    <button class="btn-secondary" onclick="setInitialState(4)">|i&#10217;</button>
+                    <button class="btn-secondary" onclick="setInitialState(5)">|-i&#10217;</button>
+
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <div class="info-card">
+                    <h3>WHAT is the T Gate?</h3>
+                    <p>The T gate applies a 45 degree (&#960;/4) phase rotation. It is the square root of S: T&#178; = S. The set {H, T, CNOT} is universal for quantum computation.</p>
+                    <div class="matrix-display">
+                        T = [ 1 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 0 ]<br>&nbsp;&nbsp;&nbsp;&nbsp;[ 0 &nbsp; e<sup>i&#960;/4</sup> ]
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <h3>WHY use the T Gate?</h3>
+                    <p>The T gate is crucial for:</p><ul><li>Universal quantum computation</li><li>Fault-tolerant quantum computing</li><li>Magic state distillation</li><li>Non-Clifford operations</li></ul>
+                </div>
+                
+                <div class="info-card">
+                    <h3>WHEN to use the T Gate?</h3>
+                    <p>Use the T gate when you need to:</p><ul><li>Achieve universal gate set</li><li>Implement non-Clifford operations</li><li>Fine phase control (45 degrees)</li><li>Fault-tolerant circuits</li></ul>
+                </div>
+                
+                <div class="info-card">
+                    <h3>WHERE is T Gate used?</h3>
+                    <p>Essential in:</p><ul><li>Fault-tolerant quantum computing</li><li>Magic state distillation</li><li>Solovay-Kitaev decomposition</li><li>Universal gate synthesis</li></ul>
+                </div>
+                
+                <div class="info-card">
+                    <h3>HOW does T Gate work?</h3>
+                    <p>The T gate adds &#960;/4 phase to |1&#10217;:</p><div class="formula">T|0&#10217; = |0&#10217;<br>T|1&#10217; = e<sup>i&#960;/4</sup>|1&#10217;<br>T&#178; = S, T&#8308; = Z, T&#8312; = I</div><p>It rotates 45 degrees around the Z-axis.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        let scene, camera, renderer, blochSphere, stateVector;
+        let isAnimating = false;
+        let autoRotate = true;
+        let currentTheta = 0, currentPhi = 0;
+        
+        const states = {
+            0: { theta: 0, phi: 0, name: '|0\u27E9' },
+            1: { theta: Math.PI, phi: 0, name: '|1\u27E9' },
+            2: { theta: Math.PI/2, phi: 0, name: '|+\u27E9' },
+            3: { theta: Math.PI/2, phi: Math.PI, name: '|-\u27E9' },
+            4: { theta: Math.PI/2, phi: Math.PI/2, name: '|i\u27E9' },
+            5: { theta: Math.PI/2, phi: -Math.PI/2, name: '|-i\u27E9' }
+        };
+        
+        let currentStateIndex = 0;
+
+        function init() {
+            const container = document.getElementById('canvas-container');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0a0a1a);
+
+            camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 1000);
+            camera.position.set(3, 2, 3);
+            camera.lookAt(0, 0, 0);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(width, height);
+            container.appendChild(renderer.domElement);
+
+            // Bloch sphere
+            const sphereGeometry = new THREE.SphereGeometry(1, 32, 32);
+            const sphereMaterial = new THREE.MeshBasicMaterial({
+                color: 0x4a90d9,
+                transparent: true,
+                opacity: 0.15,
+                wireframe: true
+            });
+            blochSphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+            scene.add(blochSphere);
+
+            // Axes
+            const axisLength = 1.5;
+            addAxis(new THREE.Vector3(axisLength, 0, 0), 0xff4444, 'X');
+            addAxis(new THREE.Vector3(-axisLength, 0, 0), 0xff4444, '');
+            addAxis(new THREE.Vector3(0, axisLength, 0), 0x44ff44, 'Y');
+            addAxis(new THREE.Vector3(0, -axisLength, 0), 0x44ff44, '');
+            addAxis(new THREE.Vector3(0, 0, axisLength), 0x4444ff, '|0\u27E9');
+            addAxis(new THREE.Vector3(0, 0, -axisLength), 0x4444ff, '|1\u27E9');
+
+            // Rotation axis indicator
+            const rotAxisGeom = new THREE.CylinderGeometry(0.02, 0.02, 3, 8);
+            const rotAxisMat = new THREE.MeshBasicMaterial({ color: 0x4444ff, transparent: true, opacity: 0.5 });
+            const rotAxis = new THREE.Mesh(rotAxisGeom, rotAxisMat);
+            
+            scene.add(rotAxis);
+
+            createStateVector();
+
+            // Mouse controls
+            let isDragging = false;
+            let previousMousePosition = { x: 0, y: 0 };
+            
+            container.addEventListener('mousedown', (e) => { isDragging = true; autoRotate = false; });
+            container.addEventListener('mousemove', (e) => {
+                if (isDragging) {
+                    const deltaMove = { x: e.offsetX - previousMousePosition.x, y: e.offsetY - previousMousePosition.y };
+                    camera.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), deltaMove.x * 0.01);
+                    camera.lookAt(0, 0, 0);
+                }
+                previousMousePosition = { x: e.offsetX, y: e.offsetY };
+            });
+            container.addEventListener('mouseup', () => isDragging = false);
+            container.addEventListener('mouseleave', () => isDragging = false);
+
+            animate();
+        }
+
+        function addAxis(direction, color, label) {
+            const material = new THREE.LineBasicMaterial({ color: color });
+            const points = [new THREE.Vector3(0, 0, 0), direction];
+            const geometry = new THREE.BufferGeometry().setFromPoints(points);
+            scene.add(new THREE.Line(geometry, material));
+            
+            if (label) {
+                const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d');
+                canvas.width = 128;
+                canvas.height = 64;
+                context.fillStyle = '#' + color.toString(16).padStart(6, '0');
+                context.font = 'bold 36px Arial';
+                context.textAlign = 'center';
+                context.fillText(label, 64, 45);
+                
+                const texture = new THREE.CanvasTexture(canvas);
+                const spriteMaterial = new THREE.SpriteMaterial({ map: texture });
+                const sprite = new THREE.Sprite(spriteMaterial);
+                sprite.position.copy(direction.clone().multiplyScalar(1.15));
+                sprite.scale.set(0.6, 0.3, 0.3);
+                scene.add(sprite);
+            }
+        }
+
+        function createStateVector() {
+            if (stateVector) scene.remove(stateVector);
+            
+            const group = new THREE.Group();
+            
+            const shaftGeom = new THREE.CylinderGeometry(0.03, 0.03, 0.85, 8);
+            const shaftMat = new THREE.MeshBasicMaterial({ color: 0x00ff88 });
+            const shaft = new THREE.Mesh(shaftGeom, shaftMat);
+            shaft.position.y = 0.425;
+            group.add(shaft);
+            
+            const headGeom = new THREE.ConeGeometry(0.08, 0.15, 8);
+            const headMat = new THREE.MeshBasicMaterial({ color: 0x00ff88 });
+            const head = new THREE.Mesh(headGeom, headMat);
+            head.position.y = 0.925;
+            group.add(head);
+            
+            stateVector = group;
+            updateStateVectorPosition();
+            scene.add(stateVector);
+        }
+
+        function updateStateVectorPosition() {
+            const x = Math.sin(currentTheta) * Math.cos(currentPhi);
+            const y = Math.sin(currentTheta) * Math.sin(currentPhi);
+            const z = Math.cos(currentTheta);
+            
+            stateVector.position.set(0, 0, 0);
+            stateVector.rotation.set(0, 0, 0);
+            
+            const direction = new THREE.Vector3(x, y, z).normalize();
+            const up = new THREE.Vector3(0, 1, 0);
+            
+            if (Math.abs(direction.y) > 0.99) {
+                stateVector.rotation.x = direction.y > 0 ? 0 : Math.PI;
+            } else {
+                const quaternion = new THREE.Quaternion();
+                quaternion.setFromUnitVectors(up, direction);
+                stateVector.setRotationFromQuaternion(quaternion);
+            }
+        }
+
+        function setInitialState(index) {
+            if (isAnimating) return;
+            currentStateIndex = index;
+            const state = states[index];
+            currentTheta = state.theta;
+            currentPhi = state.phi;
+            updateStateVectorPosition();
+            document.getElementById('initial-state').textContent = state.name;
+            updateFinalState();
+        }
+
+        function updateFinalState() {
+            
+            // T gate: 45 degree rotation around Z-axis
+            var targetTheta = currentTheta;
+            var targetPhi = currentPhi + Math.PI/4;
+            document.getElementById('final-state').textContent = 'T|state\u27E9';
+        
+        }
+
+        function animateGate() {
+            if (isAnimating) return;
+            isAnimating = true;
+            
+            const startTheta = currentTheta;
+            const startPhi = currentPhi;
+            
+            // Calculate end state based on gate transformation
+            let endTheta, endPhi;
+            
+            // T gate: 45 degree rotation around Z-axis
+            var targetTheta = currentTheta;
+            var targetPhi = currentPhi + Math.PI/4;
+            document.getElementById('final-state').textContent = 'T|state\u27E9';
+        
+            endTheta = targetTheta;
+            endPhi = targetPhi;
+            
+            const duration = 1500;
+            const startTime = Date.now();
+            
+            function animateStep() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 0.5 - 0.5 * Math.cos(progress * Math.PI);
+                
+                currentTheta = startTheta + (endTheta - startTheta) * eased;
+                currentPhi = startPhi + (endPhi - startPhi) * eased;
+                
+                updateStateVectorPosition();
+                
+                if (progress < 1) {
+                    requestAnimationFrame(animateStep);
+                } else {
+                    isAnimating = false;
+                    const temp = document.getElementById('initial-state').textContent;
+                    document.getElementById('initial-state').textContent = document.getElementById('final-state').textContent;
+                    document.getElementById('final-state').textContent = temp;
+                }
+            }
+            
+            animateStep();
+        }
+
+        function resetState() {
+            if (isAnimating) return;
+            setInitialState(currentStateIndex);
+        }
+
+        function toggleAutoRotate() { autoRotate = !autoRotate; }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (autoRotate && !isAnimating) {
+                camera.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.005);
+                camera.lookAt(0, 0, 0);
+            }
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            const container = document.getElementById('canvas-container');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+        });
+
+        init();
+        setInitialState(0);
+    </script>
+</body>
+</html>

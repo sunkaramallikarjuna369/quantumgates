@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Composite Gates - Interactive Examples</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #4a90d9;
+            margin-bottom: 30px;
+        }
+        h1 { font-size: 2.5em; color: #4a90d9; margin-bottom: 10px; }
+        .subtitle { font-size: 1.2em; color: #8892b0; }
+        .examples-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; }
+        .example-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(74, 144, 217, 0.3);
+        }
+        .example-card h3 { color: #4a90d9; margin-bottom: 15px; }
+        .circuit-display {
+            background: #0a0a1a;
+            border-radius: 10px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+        }
+        .state-evolution {
+            text-align: center;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .state { color: #00ff88; font-size: 1.2em; }
+        .arrow { color: #4a90d9; margin: 0 10px; }
+        .description { color: #b8c5d6; line-height: 1.6; margin: 10px 0; }
+        .info-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border-left: 4px solid #4a90d9;
+            margin-top: 30px;
+        }
+        .info-card h3 { color: #4a90d9; margin-bottom: 10px; }
+        .info-card p { color: #b8c5d6; line-height: 1.6; }
+        .info-card ul { margin-left: 20px; color: #b8c5d6; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Composite Gates</h1>
+            <p class="subtitle">Building Complex Quantum Circuits from Basic Gates</p>
+        </header>
+        
+        <div class="examples-grid">
+            <div class="example-card">
+                <h3>Bell State Preparation</h3>
+                <div class="circuit-display">
+                    <pre>q0: ─[H]─●─
+         │
+q1: ─────⊕─</pre>
+                </div>
+                <div class="state-evolution">
+                    <span class="state">|00&#10217;</span>
+                    <span class="arrow">&#8594; H &#8594;</span>
+                    <span class="state">|+0&#10217;</span>
+                    <span class="arrow">&#8594; CNOT &#8594;</span>
+                    <span class="state">(|00&#10217;+|11&#10217;)/&#8730;2</span>
+                </div>
+                <p class="description">Creates maximally entangled Bell state |&#934;+&#10217;. The Hadamard creates superposition, then CNOT entangles the qubits.</p>
+            </div>
+            
+            <div class="example-card">
+                <h3>GHZ State (3-qubit entanglement)</h3>
+                <div class="circuit-display">
+                    <pre>q0: ─[H]─●───●─
+         │   │
+q1: ─────⊕───┼─
+             │
+q2: ─────────⊕─</pre>
+                </div>
+                <div class="state-evolution">
+                    <span class="state">|000&#10217;</span>
+                    <span class="arrow">&#8594;</span>
+                    <span class="state">(|000&#10217;+|111&#10217;)/&#8730;2</span>
+                </div>
+                <p class="description">Greenberger-Horne-Zeilinger state - three qubits in maximal entanglement.</p>
+            </div>
+            
+            <div class="example-card">
+                <h3>Quantum Teleportation</h3>
+                <div class="circuit-display">
+                    <pre>|&#968;&#10217;: ─────●─[H]─[M]═══╗
+          │         ║
+q1: ─[H]─●─⊕───[M]══╬═╗
+         │          ║ ║
+q2: ─────⊕──────[X]─[Z]</pre>
+                </div>
+                <div class="state-evolution">
+                    <span class="state">|&#968;&#10217;</span>
+                    <span class="arrow">&#8594; teleport &#8594;</span>
+                    <span class="state">|&#968;&#10217; on q2</span>
+                </div>
+                <p class="description">Transfers quantum state using entanglement and classical communication.</p>
+            </div>
+            
+            <div class="example-card">
+                <h3>SWAP from CNOTs</h3>
+                <div class="circuit-display">
+                    <pre>q0: ─●───⊕───●─
+     │   │   │
+q1: ─⊕───●───⊕─</pre>
+                </div>
+                <div class="state-evolution">
+                    <span class="state">|&#968;&#966;&#10217;</span>
+                    <span class="arrow">&#8594; 3 CNOTs &#8594;</span>
+                    <span class="state">|&#966;&#968;&#10217;</span>
+                </div>
+                <p class="description">SWAP gate decomposed into three CNOT gates.</p>
+            </div>
+        </div>
+        
+        <div class="info-card">
+            <h3>WHAT are Composite Gates?</h3>
+            <p>Composite gates are sequences of basic gates that perform useful quantum operations. They are the building blocks of quantum algorithms.</p>
+        </div>
+        
+        <div class="info-card">
+            <h3>WHY use Composite Gates?</h3>
+            <ul>
+                <li>Build complex operations from simple gates</li>
+                <li>Create entanglement and superposition</li>
+                <li>Implement quantum algorithms</li>
+                <li>Optimize for hardware constraints</li>
+            </ul>
+        </div>
+        
+        <div class="info-card">
+            <h3>HOW to Build Composite Gates?</h3>
+            <p>Start with basic gates (H, X, Y, Z, CNOT) and combine them to achieve desired transformations. Use circuit identities to optimize.</p>
+        </div>
+    </div>
+</body>
+</html>

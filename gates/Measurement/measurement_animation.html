@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Measurement - Interactive Animation</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #4a90d9;
+            margin-bottom: 30px;
+        }
+        h1 { font-size: 2.5em; color: #4a90d9; margin-bottom: 10px; }
+        .subtitle { font-size: 1.2em; color: #8892b0; }
+        .main-content { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .animation-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(74, 144, 217, 0.3);
+        }
+        .measurement-display {
+            text-align: center;
+            padding: 40px;
+            background: #0a0a1a;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .state-before { font-size: 2em; color: #00ff88; margin-bottom: 20px; }
+        .measurement-result {
+            font-size: 3em;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .result-0 { background: rgba(0, 255, 136, 0.2); color: #00ff88; }
+        .result-1 { background: rgba(255, 107, 107, 0.2); color: #ff6b6b; }
+        .probability-bar {
+            height: 40px;
+            background: #1a1a2e;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 20px 0;
+            display: flex;
+        }
+        .prob-0 { background: #00ff88; transition: width 0.5s; }
+        .prob-1 { background: #ff6b6b; transition: width 0.5s; }
+        .prob-labels { display: flex; justify-content: space-between; margin-top: 5px; }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #4a90d9, #357abd);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(74, 144, 217, 0.4);
+        }
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: #4a90d9;
+            border: 2px solid #4a90d9;
+        }
+        .info-section { display: flex; flex-direction: column; gap: 20px; }
+        .info-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border-left: 4px solid #4a90d9;
+        }
+        .info-card h3 { color: #4a90d9; margin-bottom: 10px; font-size: 1.3em; }
+        .info-card p { color: #b8c5d6; line-height: 1.6; }
+        .info-card ul { margin-left: 20px; color: #b8c5d6; line-height: 1.8; }
+        .formula {
+            background: rgba(74, 144, 217, 0.1);
+            padding: 10px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+        }
+        @media (max-width: 900px) { .main-content { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Quantum Measurement</h1>
+            <p class="subtitle">Collapsing Superposition - Extracting Classical Information</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="animation-section">
+                <div class="measurement-display">
+                    <div class="state-before" id="state-before">|+&#10217; = (|0&#10217; + |1&#10217;)/&#8730;2</div>
+                    <div>Probabilities:</div>
+                    <div class="probability-bar">
+                        <div class="prob-0" id="prob0" style="width: 50%;"></div>
+                        <div class="prob-1" id="prob1" style="width: 50%;"></div>
+                    </div>
+                    <div class="prob-labels">
+                        <span>P(0) = <span id="p0-val">50%</span></span>
+                        <span>P(1) = <span id="p1-val">50%</span></span>
+                    </div>
+                    <div class="measurement-result" id="result">Click Measure!</div>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn-primary" onclick="measure()">Measure!</button>
+                    <button class="btn-secondary" onclick="measureMany()">Measure 100x</button>
+                </div>
+                <div class="controls">
+                    <button class="btn-secondary" onclick="setState('0')">|0&#10217;</button>
+                    <button class="btn-secondary" onclick="setState('1')">|1&#10217;</button>
+                    <button class="btn-secondary" onclick="setState('+')">|+&#10217;</button>
+                    <button class="btn-secondary" onclick="setState('-')">|-&#10217;</button>
+                    <button class="btn-secondary" onclick="setState('custom')">Custom</button>
+                </div>
+                <div id="stats" style="text-align: center; margin-top: 20px; color: #8892b0;"></div>
+            </div>
+            
+            <div class="info-section">
+                <div class="info-card">
+                    <h3>WHAT is Quantum Measurement?</h3>
+                    <p>Measurement collapses a quantum superposition into a definite classical state. The outcome is probabilistic, following the Born rule: P(x) = |&#10216;x|&#968;&#10217;|&#178;.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3>WHY is Measurement Important?</h3>
+                    <p>Measurement is how we extract information from quantum systems:</p>
+                    <ul>
+                        <li>Converts quantum to classical information</li>
+                        <li>Enables algorithm output</li>
+                        <li>Fundamental to quantum mechanics</li>
+                        <li>Irreversible operation</li>
+                    </ul>
+                </div>
+                
+                <div class="info-card">
+                    <h3>WHEN does Measurement Occur?</h3>
+                    <p>Measurement happens when:</p>
+                    <ul>
+                        <li>Reading algorithm results</li>
+                        <li>Error syndrome extraction</li>
+                        <li>Mid-circuit measurements</li>
+                        <li>State verification</li>
+                    </ul>
+                </div>
+                
+                <div class="info-card">
+                    <h3>WHERE is Measurement Used?</h3>
+                    <p>Every quantum algorithm ends with measurement:</p>
+                    <ul>
+                        <li>All quantum algorithms</li>
+                        <li>Quantum error correction</li>
+                        <li>Quantum key distribution</li>
+                        <li>State tomography</li>
+                    </ul>
+                </div>
+                
+                <div class="info-card">
+                    <h3>HOW does Measurement Work?</h3>
+                    <p>Born Rule determines probabilities:</p>
+                    <div class="formula">
+                        |&#968;&#10217; = &#945;|0&#10217; + &#946;|1&#10217;<br>
+                        P(0) = |&#945;|&#178;<br>
+                        P(1) = |&#946;|&#178;<br>
+                        After measuring 0: state becomes |0&#10217;
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let p0 = 0.5, p1 = 0.5;
+        let stateName = '|+\u27E9';
+        let counts = {0: 0, 1: 0};
+        
+        function setState(s) {
+            counts = {0: 0, 1: 0};
+            document.getElementById('stats').textContent = '';
+            document.getElementById('result').textContent = 'Click Measure!';
+            document.getElementById('result').className = 'measurement-result';
+            
+            if (s === '0') {
+                p0 = 1; p1 = 0;
+                stateName = '|0\u27E9';
+                document.getElementById('state-before').textContent = '|0\u27E9';
+            } else if (s === '1') {
+                p0 = 0; p1 = 1;
+                stateName = '|1\u27E9';
+                document.getElementById('state-before').textContent = '|1\u27E9';
+            } else if (s === '+') {
+                p0 = 0.5; p1 = 0.5;
+                stateName = '|+\u27E9';
+                document.getElementById('state-before').textContent = '|+\u27E9 = (|0\u27E9 + |1\u27E9)/\u221A2';
+            } else if (s === '-') {
+                p0 = 0.5; p1 = 0.5;
+                stateName = '|-\u27E9';
+                document.getElementById('state-before').textContent = '|-\u27E9 = (|0\u27E9 - |1\u27E9)/\u221A2';
+            } else {
+                p0 = 0.3; p1 = 0.7;
+                stateName = '|\u03C8\u27E9';
+                document.getElementById('state-before').textContent = '|\u03C8\u27E9 = \u221A0.3|0\u27E9 + \u221A0.7|1\u27E9';
+            }
+            
+            document.getElementById('prob0').style.width = (p0 * 100) + '%';
+            document.getElementById('prob1').style.width = (p1 * 100) + '%';
+            document.getElementById('p0-val').textContent = (p0 * 100).toFixed(0) + '%';
+            document.getElementById('p1-val').textContent = (p1 * 100).toFixed(0) + '%';
+        }
+        
+        function measure() {
+            const result = Math.random() < p0 ? 0 : 1;
+            counts[result]++;
+            
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = 'Result: |' + result + '\u27E9';
+            resultDiv.className = 'measurement-result result-' + result;
+            
+            updateStats();
+        }
+        
+        function measureMany() {
+            for (let i = 0; i < 100; i++) {
+                const result = Math.random() < p0 ? 0 : 1;
+                counts[result]++;
+            }
+            updateStats();
+        }
+        
+        function updateStats() {
+            const total = counts[0] + counts[1];
+            if (total > 0) {
+                const freq0 = (counts[0] / total * 100).toFixed(1);
+                const freq1 = (counts[1] / total * 100).toFixed(1);
+                document.getElementById('stats').textContent = 
+                    'Statistics (' + total + ' measurements): |0\u27E9: ' + counts[0] + ' (' + freq0 + '%), |1\u27E9: ' + counts[1] + ' (' + freq1 + '%)';
+            }
+        }
+    </script>
+</body>
+</html>
