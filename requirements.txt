@@ -1,0 +1,23 @@
+# Quantum Gates 360° - Dependencies
+# Core quantum computing
+qiskit>=1.0.0
+qiskit-aer>=0.13.0
+
+# Visualization and animation
+matplotlib>=3.7.0
+numpy>=1.24.0
+plotly>=5.18.0
+ipywidgets>=8.1.0
+
+# Jupyter environment
+jupyter>=1.0.0
+jupyterlab>=4.0.0
+notebook>=7.0.0
+nbformat>=5.9.0
+
+# Optional: Cirq for alternative implementations
+cirq>=1.3.0
+
+# Additional utilities
+scipy>=1.11.0
+sympy>=1.12
